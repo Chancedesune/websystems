@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sip Happens - Coffee & Pastry Shop</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- navigation bar -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">☕ Sip Happens ☕</a>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li id="auth-nav"></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- header -->
+    <header>
+        <h1>Welcome to Sip Happens</h1>
+        <p>Artisan Coffee & Freshly Baked Pastries</p>
+    </header>
+
+    <!-- main -->
+    <div class="container">
+        <h2 style="text-align: center; color: var(--primary-brown); font-size: 1.8rem; margin: 2rem 0;">What Would You Like to Explore?</h2>
+
+        <!-- category cards -->
+        <div class="explore-cards">
+            <a href="products.html?category=coffee" class="explore-card">
+                ☕ Coffee
+            </a>
+            <a href="products.html?category=pastry" class="explore-card">
+                🥐 Pastries
+            </a>
+        </div>
+
+        <!-- featured -->
+        <section style="margin-top: 4rem; text-align: center;">
+            <h2 style="color: var(--primary-brown); font-size: 1.8rem; margin-bottom: 1rem;">Why Choose Sip Happens?</h2>
+            <div class="category-section" style="gap: 2rem;">
+                <div style="background: white; padding: 2rem; border-radius: 8px; border: 2px solid var(--light-brown);">
+                    <div style="font-size: 2.5rem; margin-bottom: 1rem;">🌱</div>
+                    <h3 style="color: var(--primary-brown); margin-bottom: 0.5rem;">Quality Ingredients</h3>
+                    <p>We source only the best, ethically-sourced ingredients for our coffee and pastries.</p>
+                </div>
+                <div style="background: white; padding: 2rem; border-radius: 8px; border: 2px solid var(--light-brown);">
+                    <div style="font-size: 2.5rem; margin-bottom: 1rem;">👨‍🍳</div>
+                    <h3 style="color: var(--primary-brown); margin-bottom: 0.5rem;">Expert Crafted</h3>
+                    <p>Our baristas and pastry chefs bring years of experience to every cup and pastry.</p>
+                </div>
+                <div style="background: white; padding: 2rem; border-radius: 8px; border: 2px solid var(--light-brown);">
+                    <div style="font-size: 2.5rem; margin-bottom: 1rem;">❤️</div>
+                    <h3 style="color: var(--primary-brown); margin-bottom: 0.5rem;">Made with Love</h3>
+                    <p>Every item is prepared with passion and dedication to excellence.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- footer -->
+    <footer>
+        <p>&copy; 2026 Sip Happens - Coffee & Pastry Shop. All rights reserved.</p>
+        <p>Crafted with ☕ and 🥐 | Follow us on social media for updates and special offers!</p>
+        <p><a href="contact.html">Get in Touch</a> | <a href="about.html">Learn More About Us</a></p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const links = document.querySelectorAll('nav a');
+            const currentPage = window.location.pathname.split('/').pop();
+            
+            links.forEach(link => {
+                if (link.getAttribute('href') === currentPage || 
+                    (currentPage === '' && link.getAttribute('href') === 'index.html')) {
+                    link.style.textDecoration = 'underline';
+                }
+            });
+        });
+    </script>
+    <script src="auth.js"></script>
+</body>
+</html>

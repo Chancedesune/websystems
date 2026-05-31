@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart - Sip Happens</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .cart-container{max-width:900px;margin:2rem auto;padding:1rem}
+    .cart-item{display:flex;gap:1rem;align-items:center;padding:1rem;border-bottom:1px solid #eee}
+    .cart-item .product-image img{width:100%;height:100%;object-fit:cover}
+    .qty-controls button{width:28px;height:28px}
+    .cart-actions{display:flex;gap:1rem;margin-top:1rem}
+    /* Modal (re-uses products modal styles) */
+    .modal-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);z-index:200}
+    .modal-box{background:white;padding:1.25rem 1.5rem;border-radius:12px;max-width:360px;width:90%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.2)}
+    .modal-text{margin-bottom:1rem;font-size:1.05rem;color:var(--text-dark)}
+    .modal-buttons{display:flex;gap:0.75rem;justify-content:center}
+    .modal-buttons .btn{flex:1}
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-container">
+      <a href="index.html" class="logo">☕ Sip Happens ☕</a>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html">Cart</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+                <li id="auth-nav"></li>
+  </nav>
+
+  <div class="container cart-container">
+    <h1>Your Cart</h1>
+    <div id="cart-list"></div>
+    <div style="text-align:right;margin-top:1rem;">
+      <strong>Total: ₱<span id="cart-total">0</span></strong>
+    </div>
+    <div class="cart-actions">
+      <button id="btn-cancel" class="btn">Cancel Order</button>
+      <button id="btn-pay" class="btn">Pay Order</button>
+    </div>
+  </div>
+
+  <script>
+    function getCart(){ return JSON.parse(localStorage.getItem('cart')||'[]'); }
+    function saveCart(c){ localStorage.setItem('cart', JSON.stringify(c)); window.dispatchEvent(new Event('cartUpdated')); }
+
+    function renderCart(){
+      const cart = getCart();
+      const list = document.getElementById('cart-list');
+      list.innerHTML = '';
+      let total = 0;
+      if(cart.length===0){ list.innerHTML = '<p>Your cart is empty.</p>'; document.getElementById('cart-total').textContent = '0'; return; }
+      cart.forEach(item=>{
+          const price = Number(item.price || 0);
+          const subtotal = price * (item.qty||1);
+          total += subtotal;
+
+          const div = document.createElement('div'); div.className = 'cart-item';
+          div.innerHTML = `
+            <div class="product-image" style="flex:0 0 200px; height:200px;"><img src="${item.image || ''}" alt="${item.name}"></div>
+            <div class="product-info" style="flex:1;">
+              <h3>${item.name}</h3>
+              <div class="product-price">₱${price} each</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="qty-controls">
+                <button class="btn" data-action="dec" data-id="${item.id}">-</button>
+                <span class="product-price" data-qty id="qty-${item.id}">${item.qty}</span>
+                <button class="btn" data-action="inc" data-id="${item.id}">+</button>
+              </div>
+            </div>
+            <div style="width:120px;text-align:right;"><div class="product-price">₱<span data-subtotal id="sub-${item.id}">${subtotal}</span></div></div>
+            <div style="width:80px;text-align:right;"><button class="btn" data-action="remove" data-id="${item.id}">Remove</button></div>
+          `;
+          list.appendChild(div);
+      });
+      document.getElementById('cart-total').textContent = total;
+    }
+
+    function findIndex(cart,id){ return cart.findIndex(i=>i.id===id); }
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      renderCart();
+
+      document.getElementById('cart-list').addEventListener('click', (e)=>{
+        const btn = e.target.closest('button'); if(!btn) return;
+        const action = btn.dataset.action; const id = btn.dataset.id;
+        const cart = getCart(); const idx = findIndex(cart,id);
+        if(idx===-1) return;
+        if(action==='inc'){ cart[idx].qty = (cart[idx].qty||1)+1; }
+        else if(action==='dec'){ cart[idx].qty = Math.max(1,(cart[idx].qty||1)-1); }
+        else if(action==='remove'){ cart.splice(idx,1); }
+        saveCart(cart); renderCart();
+      });
+
+      document.getElementById('btn-cancel').addEventListener('click', ()=>{
+        if(!confirm('Cancel order and clear cart?')) return;
+        localStorage.removeItem('cart');
+        window.dispatchEvent(new Event('cartUpdated'));
+        window.location='products.html';
+      });
+
+      document.getElementById('btn-pay').addEventListener('click', async ()=>{
+        const cart = getCart();
+        if(cart.length===0){ alert('Cart is empty'); return; }
+        const user = window.auth && window.auth.getCurrentUser ? window.auth.getCurrentUser() : null;
+        if(!user){ alert('Please log in before checking out.'); return; }
+
+        const payload = {
+          items: cart.map(item => ({ slug: item.id, quantity: item.qty || 1 })),
+          paymentMethod: 'cash'
+        };
+
+        const response = await fetch('/api/orders', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...window.auth.authHeader()
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          return alert(data.error || 'Unable to place order.');
+        }
+
+        localStorage.removeItem('cart');
+        window.dispatchEvent(new Event('cartUpdated'));
+        showPaymentModal(data.totalAmount || cart.reduce((sum, item) => sum + ((item.price||0) * (item.qty||1)), 0));
+      });
+
+      // keep cart count in nav in sync
+      window.addEventListener('cartUpdated', ()=>{
+        const countEl = document.getElementById('cart-count');
+        if(countEl){ const cart = getCart(); countEl.textContent = cart.reduce((s,i)=>s+(i.qty||1),0); }
+      });
+    });
+  </script>
+  <!-- payment modal -->
+  <div id="payment-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <p class="modal-text">Payment successful.</p>
+      <div class="modal-buttons">
+        <button id="payment-ok" class="btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showPaymentModal(total){
+      const modal = document.getElementById('payment-modal');
+      if(!modal) return alert('Payment successful — total: ₱' + total);
+      modal.querySelector('.modal-text').textContent = 'Payment successful! Your total: ₱' + total + '\nThank you for choosing Sip Happens!';
+      modal.style.display = 'flex';
+      const ok = modal.querySelector('#payment-ok');
+      ok.onclick = ()=>{ modal.style.display = 'none'; window.location = 'index.html'; };
+    }
+  </script>
+  <script src="auth.js"></script>
+</body>
+</html>

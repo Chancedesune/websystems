@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Sip Happens</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .auth-panel {
+            max-width: 520px;
+            margin: 3rem auto;
+            background: white;
+            border: 2px solid var(--light-brown);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+        }
+        .auth-panel h1 {
+            color: var(--primary-brown);
+            margin-bottom: 1rem;
+        }
+        .auth-panel p {
+            margin-bottom: 1.25rem;
+            color: var(--text-dark);
+        }
+        .auth-form {
+            display: grid;
+            gap: 1rem;
+        }
+        .auth-form label {
+            font-weight: bold;
+            color: var(--primary-brown);
+        }
+        .auth-form input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid var(--light-brown);
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        .auth-error {
+            color: #b53c37;
+            font-weight: bold;
+            min-height: 1.25rem;
+        }
+        .auth-note {
+            margin-top: 1rem;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            background: var(--beige);
+            border: 1px solid var(--light-brown);
+            padding: 1rem;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">☕ Sip Happens ☕</a>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li id="auth-nav"></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="auth-panel">
+            <h1>Create your account</h1>
+            <p>Create your account to begin shopping and manage your orders.</p>
+            <form id="signup-form" class="auth-form" autocomplete="off">
+                <div>
+                    <label for="name">Full Name</label>
+                    <input id="name" name="name" type="text" required placeholder="Enter your full name">
+                </div>
+                <div>
+                    <label for="email">Email Address</label>
+                    <input id="email" name="email" type="email" required placeholder="you@example.com">
+                </div>
+                <div>
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" required placeholder="Create a strong password">
+                </div>
+                <div>
+                    <label for="confirm-password">Confirm Password</label>
+                    <input id="confirm-password" name="confirm-password" type="password" required placeholder="Repeat your password">
+                </div>
+                <div class="auth-error" id="signup-error"></div>
+                <button type="submit" class="btn">Create Account</button>
+            </form>
+            <div class="auth-note">
+                <p>Already have an account? <a href="login.html">Log in here.</a></p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Sip Happens - Coffee & Pastry Shop. All rights reserved.</p>
+        <p>Crafted with ☕ and 🥐 | Follow us on social media for updates and special offers!</p>
+        <p><a href="contact.html">Get in Touch</a> | <a href="about.html">Learn More About Us</a></p>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            auth.updateAuthNav();
+            const form = document.getElementById('signup-form');
+            const error = document.getElementById('signup-error');
+
+            if (!form) return;
+            form.addEventListener('submit', async function(event) {
+                event.preventDefault();
+                const name = form.name.value.trim();
+                const email = form.email.value.trim();
+                const password = form.password.value;
+                const confirmPassword = form['confirm-password'].value;
+
+                if (password !== confirmPassword) {
+                    error.textContent = 'Passwords do not match.';
+                    return;
+                }
+
+                const result = await auth.createCustomer({ name, email, password });
+                if (!result.success) {
+                    error.textContent = result.error;
+                    return;
+                }
+
+                window.location.href = 'products.html';
+            });
+        });
+    </script>
+</body>
+</html>

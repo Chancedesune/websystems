@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Sip Happens</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">☕ Sip Happens ☕</a>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li id="auth-nav"></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- header -->
+    <header>
+        <h1>Contact Us</h1>
+        <p>We'd Love to Hear From You!</p>
+    </header>
+
+    <!-- main -->
+    <div class="container">
+        <div style="margin: 2rem 0;">
+            <!-- contact info -->
+            <div style="max-width: 600px; margin: 0 auto;">
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border: 2px solid var(--light-brown); margin-bottom: 1rem;">
+                    <h3 style="color: var(--primary-brown); margin-bottom: 1rem;">📍 Visit Us</h3>
+                    <p style="margin-bottom: 1rem;">
+                        <strong>Sip Happens Coffee & Pastry Shop</strong><br>
+                        123 Rizal Avenue<br>
+                        BGC, Taguig<br>
+                        Manila, Philippines 1634
+                    </p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border: 2px solid var(--light-brown); margin-bottom: 1rem;">
+                    <h3 style="color: var(--primary-brown); margin-bottom: 1rem;">📞 Contact Info</h3>
+                    <p style="margin-bottom: 0.5rem;">
+                        <strong>Phone:</strong> (555) 123-4567
+                    </p>
+                    <p style="margin-bottom: 0.5rem;">
+                        <strong>Email:</strong> <a href="mailto:hello@siphappens.com" style="color: var(--primary-brown); text-decoration: none; border-bottom: 1px solid var(--primary-brown);">hello@siphappens.com</a>
+                    </p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border: 2px solid var(--light-brown); margin-bottom: 1rem;">
+                    <h3 style="color: var(--primary-brown); margin-bottom: 1rem;">⏰ Hours of Operation</h3>
+                    <p style="margin-bottom: 0.3rem;">
+                        <strong>Monday - Friday:</strong> 7:00 AM - 7:00 PM
+                    </p>
+                    <p style="margin-bottom: 0.3rem;">
+                        <strong>Saturday:</strong> 8:00 AM - 8:00 PM
+                    </p>
+                    <p>
+                        <strong>Sunday:</strong> 8:00 AM - 6:00 PM
+                    </p>
+                </div>
+
+                <div style="background: linear-gradient(135deg, var(--dark-beige) 0%, var(--beige) 100%); padding: 1.5rem; border-radius: 8px; border-left: 5px solid var(--primary-brown); margin-bottom: 1rem;">
+                    <h3 style="color: var(--primary-brown); margin-bottom: 1rem;">🤝 Follow Us</h3>
+                    <p style="margin-bottom: 1rem;">Connect with us on social media for daily updates, special offers, and behind-the-scenes content!</p>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-start;">
+                        <a href="#" style="font-size: 1.5rem; text-decoration: none;">📘</a>
+                        <a href="#" style="font-size: 1.5rem; text-decoration: none;">📷</a>
+                        <a href="#" style="font-size: 1.5rem; text-decoration: none;">🐦</a>
+                        <a href="#" style="font-size: 1.5rem; text-decoration: none;">▶️</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- faq -->
+        <section style="margin-top: 4rem;">
+            <h2 style="text-align: center; color: var(--primary-brown); font-size: 2rem; margin-bottom: 2rem;">Frequently Asked Questions</h2>
+            
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--primary-brown); margin-bottom: 1rem;">
+                    <h4 style="color: var(--primary-brown); cursor: pointer;" onclick="toggleFAQ(this)">Q: Do you offer catering services? ▼</h4>
+                    <p id="faq1" style="margin-top: 1rem; display: none;">
+                        A: Yes! We offer catering services for events, meetings, and special occasions. 
+                        Please contact us directly to discuss your specific needs and get a quote.
+                    </p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--primary-brown); margin-bottom: 1rem;">
+                    <h4 style="color: var(--primary-brown); cursor: pointer;" onclick="toggleFAQ(this)">Q: Are there vegan and gluten-free options? ▼</h4>
+                    <p id="faq2" style="margin-top: 1rem; display: none;">
+                        A: Absolutely! We have vegan milk options for all our coffee drinks and offer gluten-free 
+                        pastries. Please let us know about any dietary restrictions when you visit.
+                    </p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--primary-brown); margin-bottom: 1rem;">
+                    <h4 style="color: var(--primary-brown); cursor: pointer;" onclick="toggleFAQ(this)">Q: Do you offer online orders for delivery? ▼</h4>
+                    <p id="faq3" style="margin-top: 1rem; display: none;">
+                        A: Currently, we operate as a walk-in café, but we're exploring delivery options. 
+                        Follow us on social media for announcements about online ordering soon!
+                    </p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--primary-brown); margin-bottom: 1rem;">
+                    <h4 style="color: var(--primary-brown); cursor: pointer;" onclick="toggleFAQ(this)">Q: Can I host an event at your location? ▼</h4>
+                    <p id="faq4" style="margin-top: 1rem; display: none;">
+                        A: We have a cozy space available for private events and group reservations. 
+                        Contact us to discuss availability and pricing for your special event.
+                    </p>
+                </div>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--primary-brown);">
+                    <h4 style="color: var(--primary-brown); cursor: pointer;" onclick="toggleFAQ(this)">Q: Do you have a loyalty program? ▼</h4>
+                    <p id="faq5" style="margin-top: 1rem; display: none;">
+                        A: Yes! Ask us about our Sip Rewards loyalty program. Earn points with every purchase 
+                        and redeem them for free coffee and pastries.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- footer -->
+    <footer>
+        <p>&copy; 2026 Sip Happens - Coffee & Pastry Shop. All rights reserved.</p>
+        <p>Crafted with ☕ and 🥐 | Follow us on social media for updates and special offers!</p>
+        <p><a href="contact.html">Get in Touch</a> | <a href="about.html">Learn More About Us</a></p>
+    </footer>
+
+    <script>
+        function handleSubmit(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            
+            alert(`Thank you, ${name}! Your message has been received. We'll get back to you at ${email} soon. ☕`);
+            
+            // reset form
+            event.target.reset();
+        }
+
+        function toggleFAQ(element) {
+            const faqId = element.nextElementSibling.id;
+            const faqContent = document.getElementById(faqId);
+            const isVisible = faqContent.style.display !== 'none';
+            
+            // close all faqs
+            document.querySelectorAll('[id^="faq"]').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            // open clicked faqs if it was closed -->
+            if (!isVisible) {
+                faqContent.style.display = 'block';
+            }
+            
+            // update arrow
+            document.querySelectorAll('h4').forEach(h4 => {
+                if (h4.nextElementSibling && h4.nextElementSibling.style.display !== 'none') {
+                    h4.innerHTML = h4.innerHTML.replace('▼', '▲');
+                } else {
+                    h4.innerHTML = h4.innerHTML.replace('▲', '▼');
+                }
+            });
+        }
+    </script>
+    <script src="auth.js"></script>
+</body>
+</html>

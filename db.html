@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin - Database Viewer</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-container{max-width:1000px;margin:2rem auto;padding:1rem}
+    table{width:100%;border-collapse:collapse;background:white;border:2px solid var(--light-brown);border-radius:8px;overflow:hidden}
+    th,td{padding:0.75rem;text-align:left;border-bottom:1px solid #eee}
+    th{background:var(--dark-beige);color:var(--primary-brown)}
+    .controls{display:flex;gap:0.5rem;flex-wrap:wrap;margin:1rem 0}
+    .small{padding:0.5rem 0.75rem;font-size:0.95rem}
+    .summary{margin-top:1rem;font-weight:bold}
+    .note{font-size:0.9rem;color:var(--text-dark);margin-top:0.5rem}
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-container">
+      <a href="index.html" class="logo">☕ Sip Happens ☕</a>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html">Cart</a></li>
+        <li id="auth-nav"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container admin-container">
+    <h1>☕ Sip Happens ☕ Database</h1>
+
+    <div class="controls">
+      <button id="btn-refresh" class="btn small">Refresh</button>
+    </div>
+
+    <div id="table-wrap">
+      <table id="db-table">
+        <thead>
+          <tr><th>Slug</th><th>Name</th><th>Price</th><th>Revenue</th><th>Profit</th><th>Units Sold</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="summary">Total Profit: ₱<span id="total-profit">0</span></div>
+    <div class="summary">Total Revenue: ₱<span id="total-revenue">0</span></div>
+    <div class="summary">Total Orders: <span id="total-orders">0</span></div>
+    <div class="summary">Registered Users: <span id="total-users">0</span></div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    async function fetchReports() {
+      const response = await fetch('/api/admin/reports', {
+        headers: window.auth && window.auth.authHeader ? window.auth.authHeader() : {}
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        alert(data.error || 'Unable to load admin reports.');
+        return;
+      }
+      renderReports(data);
+    }
+
+    function renderReports(data) {
+      const tbody = document.querySelector('#db-table tbody');
+      tbody.innerHTML = '';
+      const products = data.productProfits || [];
+      let totalProfit = 0;
+      products.forEach(p => {
+        const price = Number(p.price || 0);
+        const revenue = Number(p.revenue || 0);
+        const profit = Number(p.profit || 0);
+        const units = Number(p.units_sold || 0);
+        totalProfit += profit;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${p.slug || ''}</td>
+          <td>${p.name || ''}</td>
+          <td>₱${price}</td>
+          <td>₱${revenue}</td>
+          <td>₱${profit}</td>
+          <td>${units}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('total-profit').textContent = totalProfit;
+      document.getElementById('total-revenue').textContent = (data.orders || []).reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+      document.getElementById('total-orders').textContent = (data.orders || []).length;
+      document.getElementById('total-users').textContent = (data.users || []).length;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('btn-refresh').addEventListener('click', fetchReports);
+      fetchReports();
+    });
+  </script>
+</body>
+</html>

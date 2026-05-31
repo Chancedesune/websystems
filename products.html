@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Sip Happens</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+        <style>
+            .modal-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);z-index:200}
+            .modal-box{background:white;padding:1.25rem 1.5rem;border-radius:12px;max-width:360px;width:90%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.2)}
+            .modal-text{margin-bottom:1rem;font-size:1.05rem;color:var(--text-dark)}
+            .modal-buttons{display:flex;gap:0.75rem;justify-content:center}
+            .modal-buttons .btn{flex:1}
+        </style>
+</head>
+<body>
+    <!-- nav -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">☕ Sip Happens ☕</a>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="cart.html">Cart (<span id="cart-count">0</span>)</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li id="auth-nav"></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- header -->
+    <header>
+        <h1>Our Products</h1>
+        <p>Browse Our Delicious Selection</p>
+    </header>
+
+    <!-- main -->
+    <div class="container">
+        <div class="side-dropdown" aria-hidden="false">
+            <input type="checkbox" id="prod-cat-toggle" aria-hidden="true">
+            <label for="prod-cat-toggle" class="prod-cat-btn" aria-haspopup="true">☕ Explore Categories</label>
+            <nav class="prod-dropdown-menu" aria-label="Product categories">
+                <a href="products.html?category=coffee" class="prod-dropdown-item" data-category="coffee">
+                    <span class="item-thumb">☕</span>
+                    <span class="item-text">Coffee</span>
+                </a>
+                <a href="products.html?category=pastry" class="prod-dropdown-item" data-category="pastry">
+                    <span class="item-thumb">🥐</span>
+                    <span class="item-text">Pastries</span>
+                </a>
+                <a href="products.html" class="prod-dropdown-item" data-category="all">
+                    <span class="item-thumb">🔎</span>
+                    <span class="item-text">View All</span>
+                </a>
+            </nav>
+        </div>
+
+        <div id="coffee-section" class="products-section">
+            <h2>☕ Coffee Collection</h2>
+            <div id="coffee-grid" class="products-grid"></div>
+        </div>
+        <div id="pastry-section" class="products-section">
+            <h2>🥐 Pastry Collection</h2>
+            <div id="pastry-grid" class="products-grid"></div>
+        </div>
+    </div>
+
+    <!-- footer -->
+    <footer>
+        <p>&copy; 2026 Sip Happens - Coffee & Pastry Shop. All rights reserved.</p>
+        <p>Crafted with ☕ and 🥐 | Follow us on social media for updates and special offers!</p>
+        <p><a href="contact.html">Get in Touch</a> | <a href="about.html">Learn More About Us</a></p>
+    </footer>
+
+    <!-- add-to-cart modal -->
+    <div id="add-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <p class="modal-text">Added to cart.</p>
+            <div class="modal-buttons">
+                <button id="modal-yes" class="btn">Yes</button>
+                <button id="modal-no" class="btn">No</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        function getCart() {
+            return JSON.parse(localStorage.getItem('cart') || '[]');
+        }
+
+        function saveCart(cart) {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            const cart = getCart();
+            const count = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+            const el = document.getElementById('cart-count');
+            if (el) el.textContent = count;
+        }
+
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.dataset.category = product.category || '';
+            card.innerHTML = `
+                <div class="product-image"><img src="${product.image_url || ''}" alt="${product.name || ''}"></div>
+                <div class="product-info">
+                    <h3>${product.name || ''}</h3>
+                    <p class="product-description">${product.category || ''}</p>
+                    <p class="product-price">₱${Number(product.price || 0).toFixed(2)}</p>
+                    <button class="btn">Add to Cart</button>
+                </div>
+            `;
+
+            const button = card.querySelector('button');
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                const cart = getCart();
+                const existing = cart.find(item => item.id === product.slug);
+                if (existing) {
+                    existing.qty = (existing.qty || 1) + 1;
+                } else {
+                    cart.push({
+                        id: product.slug,
+                        name: product.name,
+                        price: Number(product.price || 0),
+                        qty: 1,
+                        image: product.image_url || '',
+                        category: product.category || ''
+                    });
+                }
+                saveCart(cart);
+                showAddModal(product.name || 'Item');
+            });
+
+            return card;
+        }
+
+        function showAddModal(name) {
+            const modal = document.getElementById('add-modal');
+            if (!modal) return alert(`${name} added to cart.`);
+            modal.querySelector('.modal-text').textContent = `${name} added to cart. View cart now?`;
+            modal.style.display = 'flex';
+            const yes = modal.querySelector('#modal-yes');
+            const no = modal.querySelector('#modal-no');
+            yes.onclick = () => { modal.style.display = 'none'; window.location = 'cart.html'; };
+            no.onclick = () => { modal.style.display = 'none'; };
+        }
+
+        function setActiveFilter(filter) {
+            const allBtn = document.getElementById('filter-all');
+            const coffeeBtn = document.getElementById('filter-coffee');
+            const pastryBtn = document.getElementById('filter-pastry');
+            if (allBtn) allBtn.classList.toggle('active', filter === 'all');
+            if (coffeeBtn) coffeeBtn.classList.toggle('active', filter === 'coffee');
+            if (pastryBtn) pastryBtn.classList.toggle('active', filter === 'pastry');
+        }
+
+        function renderProducts(products, category) {
+            const coffeeGrid = document.getElementById('coffee-grid');
+            const pastryGrid = document.getElementById('pastry-grid');
+            coffeeGrid.innerHTML = '';
+            pastryGrid.innerHTML = '';
+
+            products
+                .filter(product => (product.category || '').toLowerCase() === 'coffee')
+                .forEach(product => coffeeGrid.appendChild(createProductCard(product)));
+
+            products
+                .filter(product => (product.category || '').toLowerCase() === 'pastry')
+                .forEach(product => pastryGrid.appendChild(createProductCard(product)));
+
+            filterProducts(category);
+        }
+
+        function filterProducts(category) {
+            const coffeeSection = document.getElementById('coffee-section');
+            const pastrySection = document.getElementById('pastry-section');
+            if (category === 'coffee') {
+                coffeeSection.style.display = 'block';
+                pastrySection.style.display = 'none';
+            } else if (category === 'pastry') {
+                coffeeSection.style.display = 'none';
+                pastrySection.style.display = 'block';
+            } else {
+                coffeeSection.style.display = 'block';
+                pastrySection.style.display = 'block';
+            }
+            setActiveFilter(category);
+        }
+
+        async function loadProducts() {
+            try {
+                const response = await fetch('/api/products');
+                if (!response.ok) {
+                    throw new Error('Unable to fetch products.');
+                }
+                const products = await response.json();
+                const params = new URLSearchParams(window.location.search);
+                const category = params.get('category') || 'all';
+                renderProducts(products, category);
+                updateCartCount();
+            } catch (err) {
+                const coffeeGrid = document.getElementById('coffee-grid');
+                const pastryGrid = document.getElementById('pastry-grid');
+                if (coffeeGrid) coffeeGrid.innerHTML = `<p style="color:#b53c37;">${err.message}</p>`;
+                if (pastryGrid) pastryGrid.innerHTML = '';
+            }
+        }
+
+        function bindCategoryDropdown() {
+            document.querySelectorAll('.prod-dropdown-item').forEach(item => {
+                item.addEventListener('click', event => {
+                    event.preventDefault();
+                    const category = item.dataset.category || 'all';
+                    filterProducts(category);
+                    const url = category === 'all' ? 'products.html' : `products.html?category=${category}`;
+                    window.history.replaceState(null, '', url);
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            bindCategoryDropdown();
+            loadProducts();
+        });
+    </script>
+</body>
+</html>
